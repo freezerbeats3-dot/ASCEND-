@@ -1,0 +1,18 @@
+workflows:
+  ascend-android:
+    name: ASCEND APK
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      java: 17
+    scripts:
+      - name: Décompresser le projet
+        script: unzip -o ascend.zip
+      - name: Compiler l'APK
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          curl -sSfL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          unzip -qo /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.11.1/bin/gradle assembleDebug
+    artifacts:
+      - app/build/outputs/**/*.apk
