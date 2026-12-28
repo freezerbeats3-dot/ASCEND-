@@ -13,6 +13,6 @@ workflows:
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
           curl -sSfL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
           unzip -qo /tmp/gradle.zip -d /tmp
-          /tmp/gradle-8.11.1/bin/gradle assembleDebug
+          /tmp/gradle-8.11.1/bin/gradle testDebugUnitTest assembleDebug
     artifacts:
       - app/build/outputs/**/*.apk
