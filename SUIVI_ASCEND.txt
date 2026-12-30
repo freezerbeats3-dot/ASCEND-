@@ -1,0 +1,67 @@
+ASCEND : SUIVI DU PROJET (mis à jour le 30/12/2026, version 0.12.0, versionCode 14, base Room 7)
+Ce fichier fait foi. ETAPES.md et CORRECTION_COMPILATION.md décrivent des versions plus anciennes.
+
+== ÉTAT ==
+0.10.0 : testée par l'utilisateur, assez satisfait. 0.11.0 : NON COMPILÉE. Valider avec Codemagic
+(testDebugUnitTest assembleDebug).
+
+== FAIT EN 0.9.0 ==
+- ui/Home.kt réécrit : orbe avec rang, niveau XP, tuiles de catégories, point faible (< 50 %),
+  barre du bas Accueil / Habitudes / Parcours, en-tête rang + progression dans chaque catégorie.
+- L'eau bue compte dans la note Corps.
+- La Foi compte dans la note hebdomadaire (paramètre includeChristian de weeklyProgress).
+- Bouton d'ajout des habitudes de base. Orb() accepte une taille (Theme.kt).
+
+== FAIT EN 0.10.0 ==
+- 12 catégories (Home.kt, HabitDialog.kt), tuiles sur 3 colonnes.
+- Habitudes de base avec objectifs chiffrés (3 exercices, 60 min, 3 pages) ; correction des
+  anciennes habitudes du même nom restées à 1.
+- XP pour les habitudes, objectifs et tâches de la Foi (HabitViewModel, JourneyViewModel).
+- Séances de sport (objectif provisoire 3/semaine) et révisions (5/semaine) prises en compte
+  dans la note, sans la faire baisser.
+- Barème unique via rankFor : F 0, E 20, D 35, C 50, B 65, A 80, S 90 (provisoire).
+
+== FAIT EN 0.11.0 ==
+- ui/Library.kt : 120 habitudes (10 par catégorie), recherche, filtre par catégorie, ajout
+  d'un toucher ; ouverte depuis l'onglet Habitudes. Liste à trier avec l'utilisateur ; les
+  sources ne sont pas vérifiées habitude par habitude.
+
+== FAIT EN 0.12.0 (NON COMPILÉE) ==
+- Habitudes rangées dans chaque catégorie (plus de liste à l'accueil) ; onglet Habitudes filtré
+  par catégorie. Vues par catégorie : Habitudes, module, Évolution.
+- Bulletin en tableau (matière, coef, moyenne, total), détail au toucher, matières courantes.
+- Graphique des XP sur 7 jours (accueil et catégories). Messages selon le niveau.
+- Sommeil < 7 h : conseil de sieste à l'accueil, charges allégées en Sport.
+- Finances (dépenses, budgets), lecture, tâches, relations et journal chrétien accessibles
+  depuis leur catégorie ; conseil sur la plus grosse dépense.
+- RESTE : notifications de conseil (sommeil, etc.), mission sieste, budgets dépassés signalés,
+  écrans plus compacts dans Sport, Corps et Mental.
+
+== DÉCISIONS VALIDÉES PAR L'UTILISATEUR ==
+- Garder les couleurs actuelles ; reprendre la direction artistique de l'accueil partout.
+- Note générale = moyenne des catégories, points faibles visibles à l'accueil.
+- Niveau (XP) distinct du Rang F à S (qui peut baisser).
+- Une action ne compte que si l'objectif est atteint en entier.
+- Missions : le rattrapage rend une partie des XP sans remonter la note ni modifier
+  l'historique ; plafond bonus 30 XP/jour modifiable ; pas de double validation ;
+  surveiller les changements de date.
+
+== RESTE À FAIRE ==
+1. Compiler, corriger les erreurs, vérifier la mise à jour sans perte de données.
+2. Signature : ascend.keystore n'est utilisé ni par Gradle ni par codemagic.yaml.
+3. Relier lecture, journal chrétien, nutrition, sommeil, soins, finances, objectifs, tâches
+   et relations aux notes des catégories.
+4. Bibliothèque : trier fondamentales / secondaires avec l'utilisateur, vérifier les sources.
+5. Missions essentielles, bonus, rattrapage, spéciales, défis hebdomadaires, historique ;
+   génération sans répétition ; XP 5/10/20/30 configurables ; les bonus ne montent pas la
+   note d'une catégorie sauf configuration ; tests de tous les cas.
+6. Études : bulletin, notes saisies en entrant dans une matière, matières préremplies
+   (supprimables, coefficient modifiable), devoirs, révisions adaptatives, pomodoro.
+7. Accueil : mission du jour, recommandations, récompenses ; bilan du dimanche ;
+   jours de repos ou de maladie sans pénalité.
+8. Interface : écrans plus compacts et intuitifs, même style dans toutes les catégories.
+
+== LIMITES CONNUES ==
+- La note porte sur 7 jours glissants : elle démarre bas pour une habitude neuve.
+- Les entrées du journal chrétien (module Parcours) ne comptent pas encore.
+- Aucun nouveau test unitaire ajouté en 0.9.0 et 0.10.0.
