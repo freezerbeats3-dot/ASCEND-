@@ -10,17 +10,18 @@ workflows:
         script: |
           set -euo pipefail
           cd "$CM_BUILD_DIR"
-          test -f ascend.zip || { echo "ERREUR: ascend.zip est introuvable à la racine du dépôt."; exit 1; }
-          unzip -tq ascend.zip
+          test -f ascend1.zip || { echo "ERREUR: ascend1.zip est introuvable à la racine du dépôt."; exit 1; }
+          unzip -tq ascend1.zip
       - name: Décompresser et configurer Android SDK
         script: |
           set -euo pipefail
           cd "$CM_BUILD_DIR"
-          unzip -oq ascend.zip -d "$CM_BUILD_DIR"
-          test -f "$CM_BUILD_DIR/settings.gradle.kts" || { echo "ERREUR: settings.gradle.kts absent après extraction."; exit 1; }
-          test -f "$CM_BUILD_DIR/app/build.gradle.kts" || { echo "ERREUR: module app introuvable après extraction."; exit 1; }
+          unzip -oq ascend1.zip -d "$CM_BUILD_DIR"
+          PROJECT_DIR="$CM_BUILD_DIR/ASCEND"
+          test -f "$PROJECT_DIR/settings.gradle.kts" || { echo "ERREUR: settings.gradle.kts absent dans ASCEND/."; exit 1; }
+          test -f "$PROJECT_DIR/app/build.gradle.kts" || { echo "ERREUR: module app introuvable dans ASCEND/."; exit 1; }
           test -n "${ANDROID_SDK_ROOT:-}" || { echo "ERREUR: ANDROID_SDK_ROOT n'est pas défini par l'environnement CodeMagic."; exit 1; }
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$PROJECT_DIR/local.properties"
       - name: Installer Gradle 8.11.1
         script: |
           set -euo pipefail
@@ -33,9 +34,9 @@ workflows:
       - name: Exécuter les tests et construire l'APK
         script: |
           set -euo pipefail
-          cd "$CM_BUILD_DIR"
+          cd "$CM_BUILD_DIR/ASCEND"
           /tmp/gradle-8.11.1/bin/gradle --no-daemon --stacktrace --console=plain clean testDebugUnitTest assembleDebug
     artifacts:
-      - app/build/outputs/**/*.apk
-      - app/build/reports/tests/testDebugUnitTest/**/*.html
-      - app/build/test-results/testDebugUnitTest/**/*.xml
+      - ASCEND/app/build/outputs/**/*.apk
+      - ASCEND/app/build/reports/tests/testDebugUnitTest/**/*.html
+      - ASCEND/app/build/test-results/testDebugUnitTest/**/*.xml
