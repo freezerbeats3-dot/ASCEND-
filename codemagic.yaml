@@ -18,24 +18,30 @@ workflows:
           cd "$CM_BUILD_DIR"
           unzip -oq ascend1.zip -d "$CM_BUILD_DIR"
           PROJECT_DIR="$CM_BUILD_DIR/ASCEND"
-          test -f "$PROJECT_DIR/settings.gradle.kts" || { echo "ERREUR: settings.gradle.kts absent dans ASCEND/."; exit 1; }
+          test -f "$PROJECT_DIR/settings.gradle.kts" || { echo "ERREUR: settings.gradle.kts absent dans ASCEND/. Vérifier que le ZIP contient le dossier ASCEND à sa racine."; exit 1; }
           test -f "$PROJECT_DIR/app/build.gradle.kts" || { echo "ERREUR: module app introuvable dans ASCEND/."; exit 1; }
-          test -n "${ANDROID_SDK_ROOT:-}" || { echo "ERREUR: ANDROID_SDK_ROOT n'est pas défini par l'environnement CodeMagic."; exit 1; }
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$PROJECT_DIR/local.properties"
-      - name: Installer Gradle 8.11.1
+          SDK_PATH="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$SDK_PATH" || { echo "ERREUR: Android SDK introuvable (ANDROID_SDK_ROOT/ANDROID_HOME)."; exit 1; }
+          echo "sdk.dir=$SDK_PATH" > "$PROJECT_DIR/local.properties"
+          echo "Projet : $PROJECT_DIR"
+          grep -E 'versionCode|versionName|compileSdk' "$PROJECT_DIR/app/build.gradle.kts"
+      - name: Installer Gradle 8.13
         script: |
           set -euo pipefail
-          if [ ! -x /tmp/gradle-8.11.1/bin/gradle ]; then
-            curl -sSfL -o /tmp/gradle-8.11.1-bin.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
-            unzip -tq /tmp/gradle-8.11.1-bin.zip
-            unzip -oq /tmp/gradle-8.11.1-bin.zip -d /tmp
+          if [ ! -x /tmp/gradle-8.13/bin/gradle ]; then
+            curl --fail --location --silent --show-error --retry 3 --retry-delay 3 \
+              --connect-timeout 20 --max-time 300 \
+              -o /tmp/gradle-8.13-bin.zip \
+              https://services.gradle.org/distributions/gradle-8.13-bin.zip
+            unzip -tq /tmp/gradle-8.13-bin.zip
+            unzip -oq /tmp/gradle-8.13-bin.zip -d /tmp
           fi
-          /tmp/gradle-8.11.1/bin/gradle --version
-      - name: Exécuter les tests et construire l'APK
+          /tmp/gradle-8.13/bin/gradle --version
+      - name: Exécuter les tests et construire l'APK debug
         script: |
           set -euo pipefail
           cd "$CM_BUILD_DIR/ASCEND"
-          /tmp/gradle-8.11.1/bin/gradle --no-daemon --stacktrace --console=plain clean testDebugUnitTest assembleDebug
+          /tmp/gradle-8.13/bin/gradle --no-daemon --stacktrace --console=plain clean testDebugUnitTest assembleDebug
     artifacts:
       - ASCEND/app/build/outputs/**/*.apk
       - ASCEND/app/build/reports/tests/testDebugUnitTest/**/*.html
